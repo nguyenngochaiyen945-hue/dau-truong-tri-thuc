@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Đấu Trường Tri Thức – Huyền Thoại Anh Hùng</title>
+<meta name="description" content="Trò chơi giáo dục nhập vai trực tuyến: cả lớp trả lời câu hỏi, nâng cấp anh hùng và hợp sức đánh bại Boss.">
+<link rel="icon" href="/img/icon.svg">
+<link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="/css/game.css">
+<script type="importmap">{ "imports": { "three": "/vendor/three/build/three.module.js", "three/addons/": "/vendor/three/examples/jsm/" } }</script>
+<style>
+  .hero-bg { position: fixed; inset: 0; z-index: -1; }
+  .landing { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding: 20px 16px 40px; gap: 18px; position: relative; z-index: 2; }
+  .landing .logo { margin-bottom: auto; margin-top: 4vh; }
+  .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 330px)); gap: 16px; }
+  @media (max-width: 700px) { .cards { grid-template-columns: 1fr; } }
+  .cards .panel { text-align: center; }
+  .join-line { display: flex; gap: 8px; }
+  .join-line input { text-align: center; font: 800 1.6rem var(--title); letter-spacing: 6px; }
+</style>
+</head>
+<body>
+<div class="hero-bg stage" id="bg"></div>
+<div class="landing">
+  <div class="logo"><span class="l1">ĐẤU TRƯỜNG TRI THỨC</span><span class="l2">HUYỀN THOẠI ANH HÙNG</span></div>
+  <div class="cards">
+    <div class="panel fancy stack"><h2>Học sinh</h2><p class="muted">Nhập mã phòng 6 chữ số do giáo viên cung cấp – không cần tài khoản.</p>
+      <form class="join-line" id="jf"><input class="input" id="jc" inputmode="numeric" maxlength="6" placeholder="000000"><button class="btn gold">Vào</button></form></div>
+    <div class="panel fancy stack"><h2>Giáo viên</h2><p class="muted">Soạn ngân hàng câu hỏi 12 dạng, tạo phòng, trình chiếu đấu trường và xem báo cáo.</p>
+      <a class="btn green lg" href="/giao-vien">Đăng nhập / Đăng ký</a></div>
+  </div>
+</div>
+<script type="module">
+  import { Stage } from '/js/game3d/stage.js';
+  document.getElementById('jf').onsubmit = (e) => { e.preventDefault(); const c = document.getElementById('jc').value.replace(/\D/g, ''); location.href = '/play' + (c ? '?code=' + c : ''); };
+  try {
+    const st = new Stage(document.getElementById('bg'), { quality: innerWidth < 700 ? 'low' : 'high', mode: 'host' });
+    st.showLabels = false;
+    await st.setScene('plaza', { instant: true });
+    st.syncHeroes(['warrior', 'mage', 'archer', 'guardian', 'healer', 'dragon'].map((h, i) => ({ id: i + 1, name: '', hero: h, equip: { weapon: i % 4, armor: i % 3 }, aura: i === 0 ? 1 : 0 })));
+    st.setCamera([0, 5, 15], [0, 2.4, 2], 0);
+    setInterval(() => { const ids = [1, 2, 3, 4, 5, 6]; st.heroAnim(ids[Math.floor(Math.random() * 6)], ['cheer', 'jump', 'wave', 'skill'][Math.floor(Math.random() * 4)]); }, 1300);
+  } catch (e) { console.warn(e); }
+</script>
+</body>
+</html>

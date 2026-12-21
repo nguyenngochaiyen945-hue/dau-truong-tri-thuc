@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Màn hình trình chiếu – Đấu Trường Tri Thức</title>
+<link rel="icon" href="/img/icon.svg">
+<link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="/css/game.css">
+<script type="importmap">{ "imports": { "three": "/vendor/three/build/three.module.js", "three/addons/": "/vendor/three/examples/jsm/" } }</script>
+</head>
+<body class="host">
+<div id="stage" class="stage"></div>
+
+<div class="host-top">
+  <div class="chip-stat" title="Mã phòng"><svg class="ico" viewBox="0 0 24 24"><path d="M3 3h8v8H3zm10 0h8v8h-8zM3 13h8v8H3zm10 0h3v3h-3zm5 0h3v3h-3zm-5 5h3v3h-3zm5 0h3v3h-3z" fill="currentColor"/></svg>Mã <b id="tCode">------</b></div>
+  <div class="chip-stat" title="Học sinh đang kết nối"><svg class="ico" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4" fill="currentColor"/><path d="M1 21a8 8 0 0 1 16 0z" fill="currentColor"/></svg><b id="tPlayers">0</b> anh hùng</div>
+  <div class="chip-stat hidden" id="tAnsweredBox"><svg class="ico" viewBox="0 0 24 24"><path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z" fill="currentColor"/></svg>Đã trả lời <b id="tAnswered">0</b></div>
+  <div class="grow"></div>
+  <div class="chip-stat stage-steps" id="tSteps"></div>
+</div>
+
+<div id="lobby" class="lobby hidden">
+  <div class="panel fancy qrbox">
+    <h2>Quét mã để tham gia</h2>
+    <img id="qrImg" alt="Mã QR tham gia" title="Bấm để phóng to">
+    <div class="muted small" style="margin:8px 0 2px">hoặc vào <b id="joinHost"></b> và nhập mã</div>
+    <div class="code" id="bigCode">------</div>
+    <div class="row" style="justify-content:center;margin-top:10px">
+      <button class="btn sm ghost" id="copyLink">Sao chép link</button>
+      <button class="btn sm ghost" id="zoomQr">Phóng to QR</button>
+    </div>
+  </div>
+  <div class="stack" style="display:flex;flex-direction:column;justify-content:space-between">
+    <div class="panel" style="align-self:end;max-width:520px;text-align:center">
+      <div class="logo"><span class="l1" style="font-size:2.2rem">ĐẤU TRƯỜNG TRI THỨC</span><span class="l2" style="font-size:1rem">HUYỀN THOẠI ANH HÙNG</span></div>
+      <div class="muted" id="setTitle" style="margin-top:6px"></div>
+      <div class="muted small" id="modeText"></div>
+    </div>
+    <div>
+      <div class="row" style="margin-bottom:8px" id="teamTools"></div>
+      <div class="plist" id="plist"></div>
+    </div>
+  </div>
+</div>
+
+<div id="qpanel" class="qpanel panel fancy hidden"></div>
+<div id="bossHud" class="boss-hud hidden"><div class="nm" id="bossName">Chúa Tể Grumbor</div><div class="bar boss"><i id="bossBar" style="width:100%"></i><span class="lbl" id="bossLbl"></span></div></div>
+<div id="sideBoard" class="side-board panel hidden"></div>
+<div id="center" class="center-card panel fancy hidden"></div>
+
+<div class="host-controls" id="controls"></div>
+<script type="module" src="/js/host.js"></script>
+</body>
+</html>
