@@ -1,0 +1,22 @@
+# Cấu hình triển khai một chạm trên Render (render.com) – dùng ổ đĩa bền vững cho CSDL
+services:
+  - type: web
+    name: dau-truong-tri-thuc
+    runtime: node
+    plan: starter
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: DATA_DIR
+        value: /var/data
+      - key: TOKEN_SECRET
+        generateValue: true
+    disk:
+      name: du-lieu
+      mountPath: /var/data
+      sizeGB: 1
