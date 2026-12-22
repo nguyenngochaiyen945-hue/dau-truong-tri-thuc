@@ -133,3 +133,9 @@ public/          Giao diện
   js/audio.js    Nhạc nền và hiệu ứng âm thanh tổng hợp bằng WebAudio
 tests/           Kiểm thử nhanh và kiểm thử tải
 ```
+
+## Lưu dữ liệu lâu dài trên gói miễn phí (Neon)
+
+Gói Free của Render xóa ổ đĩa mỗi khi máy chủ khởi động lại. Đặt biến môi trường `DATABASE_URL` là chuỗi kết nối PostgreSQL (ví dụ dự án miễn phí trên neon.tech):
+máy chủ sẽ tải bản sao lưu về khi khởi động, sao lưu mỗi 10 giây khi có thay đổi và sao lưu lần cuối trước khi tắt (`server/persist.js`, bảng `dt_files`).
+Nếu không đọc được bản sao lưu cũ, máy chủ vẫn chạy nhưng tắt sao lưu để không ghi đè dữ liệu cũ.

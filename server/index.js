@@ -68,7 +68,7 @@ function fail(res, e) { console.error(e); if (!res.headersSent) res.status(400).
 app.post('/api/auth/register', wrap((req, res) => {
   const email = String(req.body.email || '').trim().toLowerCase();
   const name = String(req.body.name || '').trim().slice(0, 80);
-  const pw = String(req.body.password || '');
+  const pw = String(req.body.password || '').normalize('NFC');
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new Error('Email không hợp lệ.');
   if (!name) throw new Error('Vui lòng nhập họ tên.');
   if (pw.length < 6) throw new Error('Mật khẩu cần ít nhất 6 ký tự.');
@@ -79,11 +79,14 @@ app.post('/api/auth/register', wrap((req, res) => {
   issueToken(res, id, req);
   res.json({ ok: true });
 }));
+// so mật khẩu: chấp nhận cả các cách mã hóa chữ có dấu khác nhau (bàn phím tiếng Việt) và khoảng trắng thừa ở hai đầu
+const pwVariants = (p) => [...new Set([p, p.normalize('NFC'), p.normalize('NFD'), p.trim(), p.trim().normalize('NFC'), p.trim().normalize('NFD')])];
+const pwOk = (p, hash) => pwVariants(String(p || '')).some(v => bcrypt.compareSync(v, hash));
 app.post('/api/auth/login', wrap((req, res) => {
   const email = String(req.body.email || '').trim().toLowerCase();
   if (limited(req.ip + email)) throw new Error('Bạn đăng nhập sai quá nhiều lần. Vui lòng thử lại sau 15 phút.');
   const t = db.prepare('SELECT * FROM teachers WHERE email=?').get(email);
-  if (!t || !bcrypt.compareSync(String(req.body.password || ''), t.pass_hash)) throw new Error('Email hoặc mật khẩu không đúng.');
+  if (!t || !pwOk(req.body.password, t.pass_hash)) throw new Error('Email hoặc mật khẩu không đúng.');
   issueToken(res, t.id, req);
   res.json({ ok: true });
 }));
@@ -97,9 +100,9 @@ app.put('/api/auth/me', auth, wrap((req, res) => {
   if (name) db.prepare('UPDATE teachers SET name=?, school=? WHERE id=?').run(String(name).slice(0, 80), String(school || '').slice(0, 120), req.teacher.id);
   if (newPassword) {
     const t = db.prepare('SELECT pass_hash FROM teachers WHERE id=?').get(req.teacher.id);
-    if (!bcrypt.compareSync(String(password || ''), t.pass_hash)) throw new Error('Mật khẩu hiện tại không đúng.');
+    if (!pwOk(password, t.pass_hash)) throw new Error('Mật khẩu hiện tại không đúng.');
     if (String(newPassword).length < 6) throw new Error('Mật khẩu mới cần ít nhất 6 ký tự.');
-    db.prepare('UPDATE teachers SET pass_hash=? WHERE id=?').run(bcrypt.hashSync(String(newPassword), 10), req.teacher.id);
+    db.prepare('UPDATE teachers SET pass_hash=? WHERE id=?').run(bcrypt.hashSync(String(newPassword).normalize('NFC'), 10), req.teacher.id);
   }
   res.json({ ok: true });
 }));
@@ -347,13 +350,13 @@ app.get('/api/sets/:id/practice-attempts', auth, wrap((req, res) => { ownSet(req
 // ---------------- Giao diện ----------------
 app.use('/vendor/three', express.static(path.join(ROOT, 'node_modules/three'), { maxAge: '30d' }));
 app.use('/vendor/katex', express.static(path.join(ROOT, 'node_modules/katex/dist'), { maxAge: '30d' }));
-app.use(express.static(path.join(ROOT, 'public'), { extensions: ['html'], maxAge: process.env.NODE_ENV === 'production' ? '1h' : 0 }));
+app.use(express.static(path.join(ROOT, 'public'), { extensions: ['html'], maxAge: 0, setHeaders: (res) => res.setHeader('Cache-Control', 'no-cache') }));
 const page = (f) => (req, res) => res.sendFile(path.join(ROOT, 'public', f));
 app.get('/giao-vien', page('teacher.html'));
 app.get('/trinh-chieu', page('host.html'));
 app.get('/tu-hoc', page('solo.html'));
 app.get('/play', page('play.html'));
-app.get('/health', (req, res) => res.json({ ok: true, rooms: rooms.size, sockets: io.engine.clientsCount, uptime: process.uptime() }));
+app.get('/health', (req, res) => res.json({ ok: true, rooms: rooms.size, sockets: io.engine.clientsCount, uptime: process.uptime(), backup: require('./persist').status() }));
 
 // ---------------- Socket.IO ----------------
 function parseCookie(str) { const o = {}; String(str || '').split(';').forEach(kv => { const i = kv.indexOf('='); if (i > 0) o[kv.slice(0, i).trim()] = decodeURIComponent(kv.slice(i + 1).trim()); }); return o; }
